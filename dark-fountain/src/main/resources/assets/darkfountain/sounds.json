@@ -1,0 +1,14 @@
+{
+  "fountain_open": {
+    "subtitle": "subtitles.darkfountain.fountain_open",
+    "sounds": [
+      "darkfountain:fountain_open"
+    ]
+  },
+  "fountain_loop": {
+    "subtitle": "subtitles.darkfountain.fountain_loop",
+    "sounds": [
+      "darkfountain:fountain_loop"
+    ]
+  }
+}
