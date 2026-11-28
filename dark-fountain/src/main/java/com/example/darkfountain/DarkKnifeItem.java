@@ -10,13 +10,16 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-/** ПКМ по земле: открыть фонтан. ПКМ по фонтану: закрыть. */
+/** ПКМ по земле в темноте: открыть фонтан. ПКМ по фонтану: закрыть. */
 public class DarkKnifeItem extends Item {
+    private static final int MAX_LIGHT = 7; // светлее этого фонтан не открыть
+
     public DarkKnifeItem(Settings settings) {
         super(settings);
     }
@@ -46,6 +49,11 @@ public class DarkKnifeItem extends Item {
         }
 
         if (world instanceof ServerWorld serverWorld) {
+            // Проверяет сервер: учитываются и факелы, и дневной свет.
+            if (serverWorld.getLightLevel(above) > MAX_LIGHT) {
+                player.sendMessage(Text.literal("Здесь слишком светло. Нужно тёмное место."), true);
+                return ActionResult.FAIL;
+            }
             world.setBlockState(above, FountainMod.FOUNTAIN.getDefaultState());
             burst(serverWorld, above);
             player.getItemCooldownManager().set(this, 60);
