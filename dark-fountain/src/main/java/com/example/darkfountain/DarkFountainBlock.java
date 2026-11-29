@@ -106,6 +106,16 @@ public class DarkFountainBlock extends Block {
             drawRings(world, x, pos.getY() + height - 0.1, z, time);
         }
 
+        // Три синих огонька кружат у основания.
+        for (int i = 0; i < 3; i++) {
+            double angle = -time * 0.12 + i * Math.PI * 2 / 3;
+            world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    x + Math.cos(angle) * 1.8, pos.getY() + 0.5 + Math.sin(time * 0.1 + i) * 0.3,
+                    z + Math.sin(angle) * 1.8, 1, 0, 0, 0, 0);
+        }
+        // Фиолетовые искры поднимаются из земли вокруг.
+        world.spawnParticles(ParticleTypes.WITCH, x, pos.getY() + 0.2, z, 3, 2.0, 0.1, 2.0, 0);
+
         // Гул фонтана повторяется каждые 4 секунды (80 тиков).
         if (time % 80 < DELAY) {
             world.playSound(null, pos, FountainMod.LOOP_SOUND, SoundCategory.BLOCKS, 1f, 1f);

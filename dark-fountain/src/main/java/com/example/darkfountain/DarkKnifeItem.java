@@ -8,6 +8,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
+import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -161,6 +162,18 @@ public class DarkKnifeItem extends Item {
         world.playSound(null, pos, FountainMod.OPEN_SOUND, SoundCategory.BLOCKS, 1.5f, 1f);
         world.spawnParticles(ParticleTypes.SQUID_INK, x, y, z, 150, 0.4, 0.2, 0.4, 0.35);
         world.spawnParticles(ParticleTypes.END_ROD, x, y, z, 80, 0.2, 0.2, 0.2, 0.3);
+
+        // Обломки земли разлетаются от удара.
+        world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, world.getBlockState(pos.down())),
+                x, y, z, 120, 1.2, 0.3, 1.2, 0.25);
+        // Кольцо синего огня разбегается по земле (count = 0: задаётся направление).
+        for (int i = 0; i < 64; i++) {
+            double angle = i * Math.PI * 2 / 64;
+            world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, x, y, z,
+                    0, Math.cos(angle), 0.02, Math.sin(angle), 0.35);
+        }
+        // Электрические разряды.
+        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, x, y + 1, z, 100, 0.5, 1.0, 0.5, 0.8);
         for (ServerPlayerEntity nearby : world.getPlayers()) {
             if (nearby.squaredDistanceTo(pos.toCenterPos()) < 16 * 16) {
                 nearby.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 60, 0));
