@@ -9,6 +9,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.particle.BlockStateParticleEffect;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -20,6 +21,7 @@ import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,6 +31,8 @@ import java.util.UUID;
 public class DarkKnifeItem extends Item {
     private static final int MAX_LIGHT = 7;     // светлее этого фонтан не открыть
     private static final int CHARGE_TICKS = 40; // сколько держать ПКМ (20 тиков = 1 секунда)
+
+    private static final DustParticleEffect GOLD = new DustParticleEffect(new Vector3f(1f, 0.8f, 0.2f), 0.5f);
 
     /** Куда каждый игрок целится, пока держит нож (используется только сервером). */
     private final Map<UUID, BlockPos> targets = new HashMap<>();
@@ -99,6 +103,13 @@ public class DarkKnifeItem extends Item {
                         x + Math.cos(angle) * radius, target.getY() + 0.15 + progress,
                         z + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
             }
+            // Пять золотых звёзд появляются по одной и кружат над местом удара.
+            int stars = Math.min(5, 1 + (int) (progress * 5.5));
+            for (int i = 0; i < stars; i++) {
+                double angle = i * Math.PI * 2 / 5 + progress * Math.PI;
+                drawStar(serverWorld, user, x + Math.cos(angle) * 1.6,
+                        target.getY() + 1.8, z + Math.sin(angle) * 1.6);
+            }
             // Тьма просачивается из земли всё сильнее.
             serverWorld.spawnParticles(ParticleTypes.SQUID_INK, x, target.getY() + 0.1, z,
                     1 + (int) (progress * 6), 0.2, 0.05, 0.2, 0.02);
@@ -136,6 +147,24 @@ public class DarkKnifeItem extends Item {
             }
         }
         return stack;
+    }
+
+    /** Пятиконечная звезда из частиц, повёрнутая лицом к игроку. */
+    private static void drawStar(ServerWorld world, LivingEntity viewer, double x, double y, double z) {
+        double facing = Math.atan2(z - viewer.getZ(), x - viewer.getX()) + Math.PI / 2;
+        for (int edge = 0; edge < 10; edge++) {
+            double a1 = Math.PI / 2 + edge * Math.PI / 5;
+            double a2 = a1 + Math.PI / 5;
+            double r1 = edge % 2 == 0 ? 0.4 : 0.17; // чётные вершины: лучи
+            double r2 = edge % 2 == 0 ? 0.17 : 0.4;
+            for (int step = 0; step < 3; step++) {
+                double f = step / 3.0;
+                double side = Math.cos(a1) * r1 * (1 - f) + Math.cos(a2) * r2 * f;
+                double up = Math.sin(a1) * r1 * (1 - f) + Math.sin(a2) * r2 * f;
+                world.spawnParticles(GOLD, x + Math.cos(facing) * side, y + up,
+                        z + Math.sin(facing) * side, 1, 0, 0, 0, 0);
+            }
+        }
     }
 
     private static boolean hasRoom(World world, BlockPos pos) {
