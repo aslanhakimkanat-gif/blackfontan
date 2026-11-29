@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "darkfountain",
+  "version": "${version}",
+  "name": "Dark Fountain",
+  "description": "Нож, открывающий чёрный фонтан, и эффект «Тёмный мир».",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.darkfountain.FountainMod"
+    ],
+    "client": [
+      "com.example.darkfountain.FountainClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
