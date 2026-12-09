@@ -32,6 +32,7 @@ public class DarkKnifeItem extends Item {
     private static final int MAX_LIGHT = 7;     // светлее этого фонтан не открыть
     private static final int CHARGE_TICKS = 40; // сколько держать ПКМ (20 тиков = 1 секунда)
 
+    private static final DustParticleEffect WHITE_STAR = new DustParticleEffect(new Vector3f(1f, 1f, 1f), 0.8f);
     private static final DustParticleEffect GOLD = new DustParticleEffect(new Vector3f(1f, 0.8f, 0.2f), 0.5f);
 
     /** Куда каждый игрок целится, пока держит нож (используется только сервером). */
@@ -150,7 +151,7 @@ public class DarkKnifeItem extends Item {
                 if (isDark(world, target)) {
                     player.swingHand(player.getActiveHand(), true); // удар ножом
                     world.setBlockState(target, FountainMod.FOUNTAIN.getDefaultState());
-                    burst(serverWorld, target);
+                    burst(serverWorld, target, user);
                     player.getItemCooldownManager().set(this, 60);
                 } else {
                     tooBright(player);
@@ -161,18 +162,23 @@ public class DarkKnifeItem extends Item {
     }
 
     /** Пятиконечная звезда из частиц, повёрнутая лицом к игроку. */
-    private static void drawStar(ServerWorld world, LivingEntity viewer, double x, double y, double z) {
+    static void drawStar(ServerWorld world, LivingEntity viewer, double x, double y, double z) {
+        drawStar(world, viewer, x, y, z, GOLD, 0.4);
+    }
+
+    static void drawStar(ServerWorld world, LivingEntity viewer, double x, double y, double z,
+                         DustParticleEffect color, double size) {
         double facing = Math.atan2(z - viewer.getZ(), x - viewer.getX()) + Math.PI / 2;
         for (int edge = 0; edge < 10; edge++) {
             double a1 = Math.PI / 2 + edge * Math.PI / 5;
             double a2 = a1 + Math.PI / 5;
-            double r1 = edge % 2 == 0 ? 0.4 : 0.17; // чётные вершины: лучи
-            double r2 = edge % 2 == 0 ? 0.17 : 0.4;
+            double r1 = edge % 2 == 0 ? size : size * 0.42; // чётные вершины: лучи
+            double r2 = edge % 2 == 0 ? size * 0.42 : size;
             for (int step = 0; step < 3; step++) {
                 double f = step / 3.0;
                 double side = Math.cos(a1) * r1 * (1 - f) + Math.cos(a2) * r2 * f;
                 double up = Math.sin(a1) * r1 * (1 - f) + Math.sin(a2) * r2 * f;
-                world.spawnParticles(GOLD, x + Math.cos(facing) * side, y + up,
+                world.spawnParticles(color, x + Math.cos(facing) * side, y + up,
                         z + Math.sin(facing) * side, 1, 0, 0, 0, 0);
             }
         }
@@ -195,7 +201,13 @@ public class DarkKnifeItem extends Item {
     }
 
     /** Эффект открытия: гром, взрыв чернил и короткая темнота. */
-    private static void burst(ServerWorld world, BlockPos pos) {
+    private static void burst(ServerWorld world, BlockPos pos, LivingEntity user) {
+        // Белые звёзды взлетают вокруг места, где открылся фонтан.
+        for (int i = 0; i < 7; i++) {
+            double a = i * Math.PI * 2 / 7;
+            drawStar(world, user, pos.getX() + 0.5 + Math.cos(a) * 1.8, pos.getY() + 1.0 + (i % 3) * 0.9,
+                    pos.getZ() + 0.5 + Math.sin(a) * 1.8, WHITE_STAR, 0.5);
+        }
         double x = pos.getX() + 0.5;
         double y = pos.getY() + 0.2;
         double z = pos.getZ() + 0.5;

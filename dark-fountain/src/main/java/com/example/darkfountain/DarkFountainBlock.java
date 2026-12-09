@@ -3,6 +3,10 @@ package com.example.darkfountain;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
@@ -45,6 +49,18 @@ public class DarkFountainBlock extends Block {
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
+    }
+
+    /** ПКМ по фонтану пустой рукой: войти в Тёмный мир. */
+    @Override
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (world.isClient) {
+            return ActionResult.SUCCESS;
+        }
+        if (player instanceof ServerPlayerEntity sp && !world.getRegistryKey().equals(DarkWorld.KEY)) {
+            DarkWorld.enter(sp);
+        }
+        return ActionResult.CONSUME;
     }
 
     @Override
@@ -113,10 +129,11 @@ public class DarkFountainBlock extends Block {
         // Войти в Тёмный мир: встаньте в фонтан и держите Shift 3 секунды.
         if (!world.getRegistryKey().equals(DarkWorld.KEY)) {
             for (ServerPlayerEntity p : world.getPlayers()) {
-                boolean inside = Math.abs(p.getX() - x) < 1.3 && Math.abs(p.getZ() - z) < 1.3
-                        && p.getY() >= pos.getY() - 0.5 && p.getY() <= pos.getY() + 1.5;
+                boolean inside = Math.abs(p.getX() - x) < 1.6 && Math.abs(p.getZ() - z) < 1.6
+                        && p.getY() >= pos.getY() - 1.0 && p.getY() <= pos.getY() + 2.0;
                 if (inside && p.isSneaking()) {
                     int held = entering.merge(p.getUuid(), DELAY, Integer::sum);
+                    p.sendMessage(Text.literal("Тёмный мир: " + (held * 100 / ENTER_TICKS) + "%"), true);
                     world.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(),
                             3, 0.3, 0.8, 0.3, 0.05);
                     if (held >= ENTER_TICKS) {
