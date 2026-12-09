@@ -51,9 +51,20 @@ public class DarkKnifeItem extends Item {
         }
 
         if (world.getBlockState(clicked).isOf(FountainMod.FOUNTAIN)) {
+            if (world instanceof ServerWorld serverWorld) {
+                if (serverWorld.getRegistryKey().equals(DarkWorld.KEY)) {
+                    DarkWorld.seal(serverWorld, clicked); // в Тёмном мире фонтан запечатывается
+                } else {
+                    world.removeBlock(clicked, false);
+                    world.playSound(null, clicked, SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.BLOCKS, 1f, 0.7f);
+                }
+            }
+            return ActionResult.success(world.isClient);
+        }
+        if (world.getBlockState(clicked).isOf(FountainMod.SEALED)) {
             if (!world.isClient) {
-                world.removeBlock(clicked, false);
-                world.playSound(null, clicked, SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.BLOCKS, 1f, 0.7f);
+                world.setBlockState(clicked, FountainMod.FOUNTAIN.getDefaultState()); // распечатываем
+                world.playSound(null, clicked, FountainMod.OPEN_SOUND, SoundCategory.BLOCKS, 1.5f, 1f);
             }
             return ActionResult.success(world.isClient);
         }

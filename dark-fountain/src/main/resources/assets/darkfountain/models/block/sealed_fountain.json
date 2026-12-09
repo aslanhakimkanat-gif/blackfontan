@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "pool": "darkfountain:block/sealed_fountain",
+    "particle": "darkfountain:block/sealed_fountain"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        1,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#pool"
+        },
+        "down": {
+          "texture": "#pool"
+        },
+        "north": {
+          "texture": "#pool"
+        },
+        "south": {
+          "texture": "#pool"
+        },
+        "east": {
+          "texture": "#pool"
+        },
+        "west": {
+          "texture": "#pool"
+        }
+      }
+    }
+  ]
+}

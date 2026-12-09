@@ -4,5 +4,7 @@
   "effect.darkfountain.dark_world": "Тёмный мир",
   "subtitles.darkfountain.fountain_open": "Открывается чёрный фонтан",
   "subtitles.darkfountain.fountain_loop": "Гудит чёрный фонтан",
-  "subtitles.darkfountain.great_shine": "Нож сияет"
+  "subtitles.darkfountain.great_shine": "Нож сияет",
+  "block.darkfountain.sealed_fountain": "Запечатанный фонтан",
+  "subtitles.darkfountain.fountain_seal": "Фонтан запечатан"
 }

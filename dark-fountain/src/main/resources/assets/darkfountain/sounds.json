@@ -16,5 +16,11 @@
     "sounds": [
       "darkfountain:great_shine"
     ]
+  },
+  "fountain_seal": {
+    "subtitle": "subtitles.darkfountain.fountain_seal",
+    "sounds": [
+      "darkfountain:fountain_seal"
+    ]
   }
 }

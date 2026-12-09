@@ -19,6 +19,7 @@ import org.joml.Vector3f;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 public class DarkFountainBlock extends Block {
     private static final VoxelShape SHAPE = Block.createCuboidShape(1, 0, 1, 15, 2, 15);
@@ -33,6 +34,9 @@ public class DarkFountainBlock extends Block {
 
     /** Когда появились фонтаны, которые ещё растут. */
     private final Map<GlobalPos, Long> born = new HashMap<>();
+    /** Сколько тиков игрок уже сидит в фонтане (для входа в Тёмный мир). */
+    private final Map<UUID, Integer> entering = new HashMap<>();
+    private static final int ENTER_TICKS = 60; // 3 секунды
 
     public DarkFountainBlock(Settings settings) {
         super(settings);
@@ -104,6 +108,25 @@ public class DarkFountainBlock extends Block {
 
         if (ceiling && grown) {
             drawRings(world, x, pos.getY() + height - 0.1, z, time);
+        }
+
+        // Войти в Тёмный мир: встаньте в фонтан и держите Shift 3 секунды.
+        if (!world.getRegistryKey().equals(DarkWorld.KEY)) {
+            for (ServerPlayerEntity p : world.getPlayers()) {
+                boolean inside = Math.abs(p.getX() - x) < 1.3 && Math.abs(p.getZ() - z) < 1.3
+                        && p.getY() >= pos.getY() - 0.5 && p.getY() <= pos.getY() + 1.5;
+                if (inside && p.isSneaking()) {
+                    int held = entering.merge(p.getUuid(), DELAY, Integer::sum);
+                    world.spawnParticles(ParticleTypes.SQUID_INK, p.getX(), p.getY() + 1, p.getZ(),
+                            3, 0.3, 0.8, 0.3, 0.05);
+                    if (held >= ENTER_TICKS) {
+                        entering.remove(p.getUuid());
+                        DarkWorld.enter(p);
+                    }
+                } else {
+                    entering.remove(p.getUuid());
+                }
+            }
         }
 
         // Три синих огонька кружат у основания.

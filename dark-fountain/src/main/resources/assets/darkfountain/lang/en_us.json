@@ -4,5 +4,7 @@
   "effect.darkfountain.dark_world": "Dark World",
   "subtitles.darkfountain.fountain_open": "Dark fountain opens",
   "subtitles.darkfountain.fountain_loop": "Dark fountain roars",
-  "subtitles.darkfountain.great_shine": "Knife shines"
+  "subtitles.darkfountain.great_shine": "Knife shines",
+  "block.darkfountain.sealed_fountain": "Sealed Fountain",
+  "subtitles.darkfountain.fountain_seal": "Fountain sealed"
 }

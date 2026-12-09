@@ -1,6 +1,8 @@
 package com.example.darkfountain;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -23,18 +25,29 @@ public class FountainMod implements ModInitializer {
             .luminance(state -> 7)
             .dropsNothing());
 
+    public static final Block SEALED = new SealedFountainBlock(AbstractBlock.Settings.create()
+            .noCollision()
+            .nonOpaque()
+            .strength(0.5f)
+            .dropsNothing());
+
     public static final Item KNIFE = new DarkKnifeItem(new Item.Settings().maxCount(1));
 
     public static RegistryEntry<StatusEffect> darkWorld;
 
     public static final SoundEvent OPEN_SOUND = SoundEvent.of(id("fountain_open"));
     public static final SoundEvent LOOP_SOUND = SoundEvent.of(id("fountain_loop"));
+    public static final SoundEvent SEAL_SOUND = SoundEvent.of(id("fountain_seal"));
     public static final SoundEvent SHINE_SOUND = SoundEvent.of(id("great_shine"));
 
     @Override
     public void onInitialize() {
         Registry.register(Registries.BLOCK, id("dark_fountain"), FOUNTAIN);
+        Registry.register(Registries.BLOCK, id("sealed_fountain"), SEALED);
         Registry.register(Registries.ITEM, id("dark_knife"), KNIFE);
+        Registry.register(Registries.SOUND_EVENT, id("fountain_seal"), SEAL_SOUND);
+        ServerTickEvents.END_SERVER_TICK.register(DarkWorld::tick);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> DarkWorld.clear());
         Registry.register(Registries.SOUND_EVENT, id("fountain_open"), OPEN_SOUND);
         Registry.register(Registries.SOUND_EVENT, id("fountain_loop"), LOOP_SOUND);
         Registry.register(Registries.SOUND_EVENT, id("great_shine"), SHINE_SOUND);
