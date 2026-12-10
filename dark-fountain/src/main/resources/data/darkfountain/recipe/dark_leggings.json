@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "darkfountain:dark_shard"
+    }
+  },
+  "result": {
+    "id": "darkfountain:dark_leggings",
+    "count": 1
+  }
+}

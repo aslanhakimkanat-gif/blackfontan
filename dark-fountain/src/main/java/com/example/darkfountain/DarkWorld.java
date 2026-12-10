@@ -1,6 +1,7 @@
 package com.example.darkfountain;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.network.packet.s2c.play.StopSoundS2CPacket;
 import net.minecraft.registry.RegistryKey;
@@ -31,6 +32,7 @@ public final class DarkWorld {
 
     private static final Map<UUID, GlobalPos> origins = new HashMap<>();
     private static final Map<UUID, Integer> returnAt = new HashMap<>();
+    private static final Map<GlobalPos, Long> lastShards = new HashMap<>();
 
     private DarkWorld() {}
 
@@ -38,15 +40,30 @@ public final class DarkWorld {
         MinecraftServer server = player.getServer();
         ServerWorld dark = server == null ? null : server.getWorld(KEY);
         if (dark == null) {
-            player.sendMessage(Text.literal("Тёмный мир не найден"), true);
+            StringBuilder names = new StringBuilder();
+            if (server != null) {
+                for (ServerWorld w : server.getWorlds()) {
+                    names.append(w.getRegistryKey().getValue()).append(' ');
+                }
+            }
+            player.sendMessage(Text.literal("Тёмный мир не загружен. Измерения: " + names
+                    + "| Нужен перезапуск мира и мод в папке mods."), false);
             return;
         }
-        origins.put(player.getUuid(), GlobalPos.create(player.getWorld().getRegistryKey(), player.getBlockPos()));
-        prepare(dark);
-        player.teleportTo(new net.minecraft.world.TeleportTarget(dark,
-                new Vec3d(CENTER.getX() + 0.5, CENTER.getY(), CENTER.getZ() + 4.5), Vec3d.ZERO,
-                180f, 0f, net.minecraft.world.TeleportTarget.NO_OP));
-        player.sendMessage(Text.literal("Тёмный мир. Запечатайте фонтан ножом (ПКМ), чтобы вернуться"), true);
+        try {
+            origins.put(player.getUuid(), GlobalPos.create(player.getWorld().getRegistryKey(), player.getBlockPos()));
+            prepare(dark);
+            Entity moved = player.teleportTo(new net.minecraft.world.TeleportTarget(dark,
+                    new Vec3d(CENTER.getX() + 0.5, CENTER.getY(), CENTER.getZ() + 4.5), Vec3d.ZERO,
+                    180f, 0f, net.minecraft.world.TeleportTarget.NO_OP));
+            if (moved == null) {
+                player.sendMessage(Text.literal("Не удалось перенести в Тёмный мир (телепорт вернул null)"), false);
+                return;
+            }
+            player.sendMessage(Text.literal("Тёмный мир. Запечатайте фонтан ножом (ПКМ), чтобы вернуться"), true);
+        } catch (Exception e) {
+            player.sendMessage(Text.literal("Ошибка входа: " + e), false);
+        }
     }
 
     /** Площадка с фонтаном: создаётся при первом входе. */
@@ -73,6 +90,15 @@ public final class DarkWorld {
     /** Запечатывание: фонтан гаснет, через несколько секунд все возвращаются. */
     public static void seal(ServerWorld world, BlockPos pos) {
         world.setBlockState(pos, FountainMod.SEALED.getDefaultState());
+        LightLeak.restore(world, pos, Blocks.BLACKSTONE);
+        // Осколки: не чаще раза в 20 минут с одного фонтана, чтобы нельзя было фармить.
+        GlobalPos gp = GlobalPos.create(world.getRegistryKey(), pos.toImmutable());
+        Long last = lastShards.get(gp);
+        if (last == null || world.getTime() - last > 24000L) {
+            lastShards.put(gp, world.getTime());
+            net.minecraft.util.ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    new net.minecraft.item.ItemStack(FountainMod.SHARD, 8 + world.random.nextInt(5)));
+        }
         world.playSound(null, pos, FountainMod.SEAL_SOUND, SoundCategory.BLOCKS, 2f, 1f);
         world.spawnParticles(ParticleTypes.SQUID_INK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 200, 0.5, 1.5, 0.5, 0.1);
@@ -128,5 +154,6 @@ public final class DarkWorld {
     public static void clear() {
         origins.clear();
         returnAt.clear();
+        lastShards.clear();
     }
 }

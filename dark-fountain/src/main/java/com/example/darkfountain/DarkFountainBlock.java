@@ -41,6 +41,8 @@ public class DarkFountainBlock extends Block {
     /** Сколько тиков игрок уже сидит в фонтане (для входа в Тёмный мир). */
     private final Map<UUID, Integer> entering = new HashMap<>();
     private static final int ENTER_TICKS = 60; // 3 секунды
+    /** Сколько секунд фонтан открыт: чем дольше, тем шире чёрная земля. */
+    private final Map<GlobalPos, Integer> seconds = new HashMap<>();
 
     public DarkFountainBlock(Settings settings) {
         super(settings);
@@ -159,6 +161,15 @@ public class DarkFountainBlock extends Block {
         // Гул фонтана повторяется каждые 4 секунды (80 тиков).
         if (time % 80 < DELAY) {
             world.playSound(null, pos, FountainMod.LOOP_SOUND, SoundCategory.BLOCKS, 1f, 1f);
+        }
+
+        // Раз в секунду: свет гаснет, чёрная земля растёт.
+        if (time % 20 < DELAY) {
+            int secs = seconds.merge(key, 1, Integer::sum);
+            if (secs % 2 == 0) {
+                LightLeak.snuff(world, pos);
+            }
+            LightLeak.grow(world, pos, Math.min(9, 2 + secs / 12));
         }
 
         // Раз в секунду выдаём эффект игрокам рядом.

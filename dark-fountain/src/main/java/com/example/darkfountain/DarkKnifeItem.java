@@ -56,6 +56,7 @@ public class DarkKnifeItem extends Item {
                 if (serverWorld.getRegistryKey().equals(DarkWorld.KEY)) {
                     DarkWorld.seal(serverWorld, clicked); // в Тёмном мире фонтан запечатывается
                 } else {
+                    LightLeak.restore(serverWorld, clicked, net.minecraft.block.Blocks.COARSE_DIRT);
                     world.removeBlock(clicked, false);
                     world.playSound(null, clicked, SoundEvents.BLOCK_BEACON_DEACTIVATE, SoundCategory.BLOCKS, 1f, 0.7f);
                 }

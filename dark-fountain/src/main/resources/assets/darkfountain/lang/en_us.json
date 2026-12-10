@@ -6,5 +6,14 @@
   "subtitles.darkfountain.fountain_loop": "Dark fountain roars",
   "subtitles.darkfountain.great_shine": "Knife shines",
   "block.darkfountain.sealed_fountain": "Sealed Fountain",
-  "subtitles.darkfountain.fountain_seal": "Fountain sealed"
+  "subtitles.darkfountain.fountain_seal": "Fountain sealed",
+  "item.darkfountain.dark_shard": "Dark Shard",
+  "item.darkfountain.dark_sword": "Dark Sword",
+  "item.darkfountain.dark_bow": "Dark Bow",
+  "item.darkfountain.dark_helmet": "Dark Helmet",
+  "item.darkfountain.dark_chestplate": "Dark Chestplate",
+  "item.darkfountain.dark_leggings": "Dark Leggings",
+  "item.darkfountain.dark_boots": "Dark Boots",
+  "block.darkfountain.dark_ground": "Dark Ground",
+  "tooltip.darkfountain.dark_only": "Works only in darkness"
 }

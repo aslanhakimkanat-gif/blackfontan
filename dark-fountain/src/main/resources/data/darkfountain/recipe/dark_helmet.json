@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "item": "darkfountain:dark_shard"
+    }
+  },
+  "result": {
+    "id": "darkfountain:dark_helmet",
+    "count": 1
+  }
+}
