@@ -32,7 +32,6 @@ public final class DarkWorld {
 
     private static final Map<UUID, GlobalPos> origins = new HashMap<>();
     private static final Map<UUID, Integer> returnAt = new HashMap<>();
-    private static final Map<GlobalPos, Long> lastShards = new HashMap<>();
 
     private DarkWorld() {}
 
@@ -90,15 +89,6 @@ public final class DarkWorld {
     /** Запечатывание: фонтан гаснет, через несколько секунд все возвращаются. */
     public static void seal(ServerWorld world, BlockPos pos) {
         world.setBlockState(pos, FountainMod.SEALED.getDefaultState());
-        LightLeak.restore(world, pos, Blocks.BLACKSTONE);
-        // Осколки: не чаще раза в 20 минут с одного фонтана, чтобы нельзя было фармить.
-        GlobalPos gp = GlobalPos.create(world.getRegistryKey(), pos.toImmutable());
-        Long last = lastShards.get(gp);
-        if (last == null || world.getTime() - last > 24000L) {
-            lastShards.put(gp, world.getTime());
-            net.minecraft.util.ItemScatterer.spawn(world, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                    new net.minecraft.item.ItemStack(FountainMod.SHARD, 8 + world.random.nextInt(5)));
-        }
         world.playSound(null, pos, FountainMod.SEAL_SOUND, SoundCategory.BLOCKS, 2f, 1f);
         world.spawnParticles(ParticleTypes.SQUID_INK, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
                 200, 0.5, 1.5, 0.5, 0.1);
@@ -154,6 +144,5 @@ public final class DarkWorld {
     public static void clear() {
         origins.clear();
         returnAt.clear();
-        lastShards.clear();
     }
 }
