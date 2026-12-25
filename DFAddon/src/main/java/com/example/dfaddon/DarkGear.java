@@ -1,6 +1,6 @@
 package com.example.dfaddon;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
