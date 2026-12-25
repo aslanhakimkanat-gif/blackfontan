@@ -1,0 +1,11 @@
+{
+  "item.dfaddon.dark_shard": "Тёмный осколок",
+  "item.dfaddon.dark_sword": "Тёмный меч",
+  "item.dfaddon.dark_bow": "Тёмный лук",
+  "item.dfaddon.dark_helmet": "Тёмный шлем",
+  "item.dfaddon.dark_chestplate": "Тёмный нагрудник",
+  "item.dfaddon.dark_leggings": "Тёмные поножи",
+  "item.dfaddon.dark_boots": "Тёмные ботинки",
+  "block.dfaddon.dark_ground": "Чёрная земля",
+  "tooltip.dfaddon.dark_only": "Работает только в темноте"
+}

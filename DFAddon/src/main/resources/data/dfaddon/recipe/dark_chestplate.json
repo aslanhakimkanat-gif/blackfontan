@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "dfaddon:dark_shard"
+    }
+  },
+  "result": {
+    "id": "dfaddon:dark_chestplate",
+    "count": 1
+  }
+}
