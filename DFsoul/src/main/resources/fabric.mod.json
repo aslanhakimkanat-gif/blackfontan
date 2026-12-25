@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "dfsoul",
+  "version": "${version}",
+  "name": "DF Soul",
+  "description": "Аддон к Dark Fountain: вытащить душу (H) и запереть её в клетке.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.dfsoul.SoulMod"
+    ],
+    "client": [
+      "com.example.dfsoul.SoulClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "darkfountain": "*"
+  }
+}

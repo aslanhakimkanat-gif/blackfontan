@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_soul=false": {
+      "model": "dfsoul:block/soul_cage"
+    },
+    "has_soul=true": {
+      "model": "dfsoul:block/soul_cage_soul"
+    }
+  }
+}
